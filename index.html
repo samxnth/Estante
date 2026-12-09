@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Estante">
+<meta name="theme-color" content="#15110f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Estante</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#15110f;--bg2:#1f1915;--wood:#5a3c27;--wood2:#3b281a;--ink:#f4ede5;--mute:#a99a8c;--line:#3a2f28;--acc:#ff5a3c;--acc-ink:#1b0d08}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 75%,transparent);padding:calc(env(safe-area-inset-top) + 16px) max(5vw,16px) 10px}
+.top .row{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:900px;margin:0 auto}
+.top h1{font-size:clamp(34px,9vw,48px)}
+.gear{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);cursor:pointer;display:grid;place-items:center;flex:none}
+.gear svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+#view{max-width:900px;margin:0 auto;padding:0 max(5vw,16px) 24px}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin:6px 0 12px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:none;font-weight:600;color:var(--mute);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg span{font-weight:500;opacity:.7;margin-inline-start:4px}
+.tools{display:flex;gap:8px;margin-bottom:10px}
+.in{width:100%;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);font-size:16px}
+textarea.in{min-height:88px;resize:vertical}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.wide{width:100%}
+.btn.danger{color:#ff8b78}
+.btn:disabled{opacity:.5}
+.tonight{margin-bottom:18px}
+.empty{color:var(--mute);text-align:center;padding:48px 12px;border:1px dashed var(--line);border-radius:16px;margin-top:8px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:34px 16px;padding-top:6px}
+.grid.dk{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.cell{border:0;background:none;padding:0;text-align:start;cursor:pointer;display:block;width:100%}
+.cvw{position:relative;isolation:isolate;display:block;padding-bottom:12px}
+.cvw::after{content:"";position:absolute;left:-10px;right:-10px;bottom:0;height:12px;background:linear-gradient(var(--wood),var(--wood2));box-shadow:0 8px 14px rgba(0,0,0,.45);border-top:1px solid #7a5639;z-index:-1}
+.cv{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:10px 9px 10px 14px;overflow:hidden;border-radius:3px 6px 6px 3px;box-shadow:inset 7px 0 0 rgba(0,0,0,.28),0 6px 10px rgba(0,0,0,.4);color:#fff;transition:transform .2s}
+.cell:hover .cv,.cell:focus-visible .cv{transform:translateY(-4px)}
+.cv.mv{aspect-ratio:2/3;background:radial-gradient(120% 70% at 80% 0%,hsl(calc(var(--h) + 30) 70% 62% / .55),transparent 60%),linear-gradient(165deg,hsl(var(--h) 52% 40%),hsl(calc(var(--h) + 40) 58% 14%))}
+.cv.dk{aspect-ratio:1;border-radius:2px;padding:10px;background:linear-gradient(135deg,hsl(var(--h) 48% 46%),hsl(calc(var(--h) - 35) 55% 20%))}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv.mv img::after{content:""}
+.cv.pic::before{content:"";position:absolute;inset:0;z-index:1;box-shadow:inset 6px 0 0 rgba(0,0,0,.3);pointer-events:none}
+.grid.dk .cvw::before,.disc .cvw::before{content:"";position:absolute;width:86%;aspect-ratio:1;border-radius:50%;top:7%;right:-9%;z-index:-1;background:radial-gradient(circle,var(--acc) 0 15%,#111 16% 18%,#1c1c1c 19%,#0d0d0d 40%,#1e1e1e 41%,#0b0b0b 70%,#191919 71%)}
+.cv b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:15px;line-height:1.08;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.cv i{font-style:normal;font-size:12px;opacity:.85;margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cap{display:block;padding-top:9px;font-size:13px;line-height:1.3}
+.cap strong{display:block;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cap em{font-style:normal;color:var(--mute);display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.stars{position:relative;display:inline-block;color:#4b3f37;letter-spacing:0;line-height:1;white-space:nowrap}
+.stars .fg{position:absolute;inset:0 auto 0 0;overflow:hidden;color:#ffc04a}
+.stars.ed{font-size:34px;cursor:pointer;touch-action:manipulation;padding:4px 0}
+.stars.ed .fg{top:4px}
+
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(21,17,15,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.nav button{min-height:52px;border:0;background:none;color:var(--mute);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border-radius:12px}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current=page]{color:var(--ink)}
+.nav button[aria-current=page] svg{stroke:var(--acc)}
+
+.sh{position:fixed;inset:0;z-index:10;display:none}
+.sh.on{display:block}
+.sh .bd{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.sh .pn{position:absolute;left:0;right:0;bottom:0;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg2);border-radius:22px 22px 0 0;border-top:1px solid var(--line);padding:10px max(5vw,18px) calc(28px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.grab{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.grab h2{font-size:24px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;flex:none;font-size:18px}
+.dhead{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:end;margin-bottom:16px}
+.dhead.disc{grid-template-columns:140px 1fr}
+.dhead h3{font-size:26px;margin-bottom:6px}
+.meta{color:var(--mute);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.scores{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:14px}
+.tm{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.tm::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:inset -3px -3px 0 rgba(0,0,0,.2)}
+.blk{border-top:1px solid var(--line);padding:14px 0}
+.blk h4{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:600}
+.blk p{margin:0 0 8px}
+.small{font-size:13px;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.f{display:grid;gap:6px;margin-bottom:12px}
+.f label{font-size:13px;color:var(--mute);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.price{display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.acts .btn{flex:1 1 140px}
+.banner{background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.res{display:grid;gap:8px;margin:10px 0 14px}
+.ri{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;text-align:start;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px;cursor:pointer;min-height:60px}
+.ri .th{width:52px;aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:#2a221d;position:relative}
+.ri.sq .th{aspect-ratio:1}
+.ri .th img{width:100%;height:100%;object-fit:cover;display:block}
+.ri strong{display:block;line-height:1.25}
+.ri span{font-size:13px;color:var(--mute)}
+.ri[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.cast{font-size:14px}
+
+.rec{border-radius:20px;padding:18px;background:var(--bg2);border:1px solid var(--line);margin-bottom:18px}
+.rec h2{font-size:22px;margin-bottom:4px}
+.rbody{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start;margin:14px 0}
+.rbody.disc{grid-template-columns:130px 1fr}
+.rbody h3{font-size:21px;margin-bottom:4px}
+.why{border-inline-start:3px solid var(--acc);padding-inline-start:10px;margin-top:8px;font-size:15px}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:6px 0 22px}
+.big div{background:var(--bg2);padding:14px 16px}
+.big b{display:block;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:clamp(28px,8vw,40px);line-height:1.1;white-space:nowrap}
+.big span{font-size:13px;color:var(--mute)}
+.sec{margin-bottom:24px}
+.sec h2{font-size:20px;margin-bottom:10px}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:14px;margin-bottom:8px}
+.bar i{display:block;height:18px;border-radius:4px;background:linear-gradient(90deg,var(--wood),#a7714a)}
+.bar i.r{background:linear-gradient(90deg,#b83a24,var(--acc))}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.bar span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:20;max-width:90vw;display:none}
+.toast.on{display:block}
+.setup{border:1px solid var(--line);background:var(--bg2);border-radius:20px;padding:18px;margin-top:6px}
+.setup h2{font-size:24px;margin-bottom:8px}
+.setup ol{padding-inline-start:20px;margin:8px 0 14px}
+.setup li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<header class="top"><div class="row"><h1 id="ttl">Películas</h1><button class="gear" data-act="settings" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>
+<main id="view" aria-live="polite"></main>
+
+<nav class="nav" aria-label="Secciones">
+  <button data-tab="movies"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>Películas</button>
+  <button data-tab="discs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6a6 6 0 0 0-6 6"/></svg>Discos</button>
+  <button data-tab="shuffle"><svg viewBox="0 0 24 24"><path d="M3 7h3c4 0 6 10 10 10h5M3 17h3c1.6 0 2.8-1.5 3.9-3.4M14 9.4C15 8 16 7 18 7h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Shuffle</button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Estadísticas</button>
+</nav>
+<div class="sh" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="bd" data-act="close"></div><div class="pn" id="pn"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+{
+/* ================= utilidades ================= */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hue=t=>{let h=7;for(const c of String(t||''))h=(h*31+c.charCodeAt(0))%360;return h};
+const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const safeUrl=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:'';
+const yr=d=>{const n=parseInt(String(d||'').slice(0,4),10);return n>1850&&n<2100?n:''};
+const LBL={movie:{want:'Por ver',have:'Vistas'},disc:{want:'Wishlist',have:'Mi colección'}};
+const FORMATS=['Vinilo','CD','Cassette','Digital','Otro'];
+const CUR=['₡','$','€'];
+const nf=new Intl.NumberFormat('es-CR',{maximumFractionDigits:2});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),3000)}
+
+/* ================= almacenamiento ================= */
+const LS={items:'estante-items',cfg:'estante-cfg',ui:'estante-ui'};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+let items=load(LS.items,[]);
+const cfg=Object.assign({tmdb:'',omdb:'',lastfm:''},load(LS.cfg,{}));
+const ui=Object.assign({tab:'movies',sub:{movies:'want',discs:'want'},cur:'₡'},load(LS.ui,{}));
+function persist(){try{localStorage.setItem(LS.items,JSON.stringify(items))}catch(e){toast('No se pudo guardar: almacenamiento lleno')}}
+function saveCfg(){try{localStorage.setItem(LS.cfg,JSON.stringify(cfg))}catch(e){}}
+function saveUI(){try{localStorage.setItem(LS.ui,JSON.stringify(ui))}catch(e){}}
+function put(it){it.updated=Date.now();const i=items.findIndex(x=>x.id===it.id);i<0?items.push(it):items[i]=it;persist();render()}
+function del(id){items=items.filter(x=>x.id!==id);persist();render()}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+/* ================= APIs ================= */
+async function getJSON(u,opt){const r=await fetch(u,opt);if(!r.ok)throw new Error(r.status);return r.json()}
+async function tmdb(path,params={}){
+  if(!cfg.tmdb)throw new Error('nokey');
+  const u=new URL('https://api.themoviedb.org/3'+path);
+  Object.entries({language:'es-MX',...params}).forEach(([a,b])=>u.searchParams.set(a,b));
+  const h={accept:'application/json'};
+  if(cfg.tmdb.length>40)h.Authorization='Bearer '+cfg.tmdb;else u.searchParams.set('api_key',cfg.tmdb);
+  return getJSON(u,{headers:h});
+}
+const IMG=(p,s='w342')=>p?`https://image.tmdb.org/t/p/${s}${p}`:'';
+async function wiki(q,check){
+  for(const lang of ['es','en']){
+    try{
+      const u=`https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q[lang])}&gsrlimit=3&prop=extracts|info&exintro=1&explaintext=1&inprop=url&format=json&origin=*`;
+      const d=await getJSON(u);
+      const pages=Object.values(d?.query?.pages||{}).sort((a,b)=>a.index-b.index);
+      const p=pages.find(p=>p.extract&&!/puede referirse a|may refer to|desambiguación/i.test(p.extract)&&(!check||check(p.extract)));
+      if(p)return{text:p.extract.slice(0,2200),url:safeUrl(p.fullurl),lang};
+    }catch(e){}
+  }
+  return null;
+}
+async function omdb(imdb){
+  if(!cfg.omdb||!imdb)return{};
+  try{
+    const d=await getJSON(`https://www.omdbapi.com/?i=${encodeURIComponent(imdb)}&apikey=${encodeURIComponent(cfg.omdb)}`);
+    if(d.Response==='False')return{};
+    const rt=(d.Ratings||[]).find(r=>r.Source==='Rotten Tomatoes');
+    return{rt:rt?parseInt(rt.Value,10):null,imdbRating:d.imdbRating&&d.imdbRating!=='N/A'?d.imdbRating:'',meta:d.Metascore&&d.Metascore!=='N/A'?d.Metascore:'',rated:d.Rated&&d.Rated!=='N/A'?d.Rated:''};
+  }catch(e){return{}}
+}
+let jpN=0;
+function jsonp(url){
+  return new Promise((res,rej)=>{
+    const cb='__dz'+(++jpN)+'_'+Date.now(),sc=document.createElement('script');
+    const done=()=>{clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}sc.remove()};
+    const t=setTimeout(()=>{done();rej(new Error('timeout'))},12000);
+    window[cb]=d=>{done();d&&d.error?rej(new Error('dz')):res(d)};
+    sc.onerror=()=>{done();rej(new Error('net'))};
+    sc.src=url+(url.includes('?')?'&':'?')+'output=jsonp&callback='+cb;
+    document.head.appendChild(sc);
+  });
+}
+const deezer=path=>jsonp('https://api.deezer.com/'+path);
+let mbLast=0;
+async function mb(path){const w=1100-(Date.now()-mbLast);if(w>0)await sleep(w);mbLast=Date.now();return getJSON('https://musicbrainz.org/ws/2/'+path+(path.includes('?')?'&':'?')+'fmt=json')}
+const CAA=(id,s=250)=>id?`https://coverartarchive.org/release-group/${id}/front-${s}`:'';
+
+/* búsquedas */
+async function searchMovies(q,year){
+  const d=await tmdb('/search/movie',Object.assign({query:q,include_adult:'false'},year?{primary_release_year:year}:{}));
+  return(d.results||[]).slice(0,10).map(r=>({tmdbId:r.id,title:r.title,original:r.original_title,year:yr(r.release_date),poster:IMG(r.poster_path,'w185')}));
+}
+async function searchDiscs(q){
+  const parts=q.split(/\s[-–]\s/);
+  const query=parts.length>1?`releasegroup:"${parts[1].replace(/"/g,'')}" AND artist:"${parts[0].replace(/"/g,'')}"`:q;
+  const d=await mb('release-group/?limit=12&query='+encodeURIComponent(query));
+  return(d['release-groups']||[]).filter(r=>!r['primary-type']||['Album','EP'].includes(r['primary-type'])).slice(0,10).map(r=>({mbid:r.id,title:r.title,artist:(r['artist-credit']||[]).map(a=>a.name+(a.joinphrase||'')).join(''),year:yr(r['first-release-date']),type:r['primary-type']||'',poster:CAA(r.id)}));
+}
+/* detalles completos */
+async function movieDetails(id){
+  const d=await tmdb('/movie/'+id,{append_to_response:'release_dates,credits'});
+  let overview=d.overview;
+  if(!overview){try{overview=(await tmdb('/movie/'+id,{language:'en-US'})).overview}catch(e){}}
+  const us=(d.release_dates?.results||[]).find(r=>r.iso_3166_1==='US');
+  const cert=(us?.release_dates||[]).map(r=>r.certification).find(Boolean)||'';
+  const director=(d.credits?.crew||[]).filter(c=>c.job==='Director').map(c=>c.name).join(', ');
+  const cast=(d.credits?.cast||[]).slice(0,5).map(c=>c.name);
+  const year=yr(d.release_date);
+  const [om,wk]=await Promise.all([omdb(d.imdb_id),wiki({es:`${d.title} película ${year}`,en:`${d.original_title} ${year} film`},t=>!year||t.includes(String(year)))]);
+  return{kind:'movie',tmdbId:d.id,imdbId:d.imdb_id||'',title:d.title,original:d.original_title!==d.title?d.original_title:'',year,director,cast,genres:(d.genres||[]).map(g=>g.name).slice(0,4),synopsis:overview||'',runtime:d.runtime||'',rated:cert||om.rated||'',rt:om.rt??null,imdbRating:om.imdbRating||'',meta:om.meta||'',poster:IMG(d.poster_path),backdrop:IMG(d.backdrop_path,'w780'),wiki:wk?.text||'',wikiUrl:wk?.url||'',fetched:Date.now()};
+}
+async function discDetails(r){
+  let genres=[],label='';
+  try{const g=await mb(`release-group/${r.mbid}?inc=genres+tags`);genres=(g.genres||[]).sort((a,b)=>b.count-a.count).map(x=>x.name).slice(0,4);if(!genres.length)genres=(g.tags||[]).sort((a,b)=>b.count-a.count).map(x=>x.name).slice(0,3)}catch(e){}
+  try{const rel=await mb(`release?release-group=${r.mbid}&inc=labels&limit=5`);const rs=(rel.releases||[]).sort((a,b)=>String(a.date||'9').localeCompare(String(b.date||'9')));label=rs.map(x=>(x['label-info']||[]).map(l=>l.label&&l.label.name).find(Boolean)).find(Boolean)||''}catch(e){}
+  const first=(r.artist||'').split(/[,&]| feat/)[0].trim().toLowerCase();
+  const wk=await wiki({es:`${r.title} álbum ${r.artist}`,en:`${r.title} ${r.artist} album`},t=>!first||t.toLowerCase().includes(first));
+  return{kind:'disc',mbid:r.mbid,title:r.title,artist:r.artist,year:r.year,label,genres,poster:CAA(r.mbid,500),wiki:wk?.text||'',wikiUrl:wk?.url||'',fetched:Date.now()};
+}
+function apiErr(e){
+  if(e&&e.message==='nokey'){toast('Falta tu llave de TMDB en Ajustes');return}
+  if(!navigator.onLine){toast('Sin conexión a internet');return}
+  toast(String(e&&e.message)==='401'?'La llave no es válida, revísala en Ajustes':'No se pudo conectar, intenta de nuevo');
+}
+
+/* ================= piezas ================= */
+const kindOf=tab=>tab==='movies'?'movie':'disc';
+function cover(it){
+  const m=it.kind==='movie',src=safeUrl(it.poster);
+  return `<span class="cvw"><span class="cv ${m?'mv':'dk'}${src?' pic':''}" style="--h:${hue((it.title||'')+(it.artist||''))}"><b>${esc(it.title)}</b><i>${esc(m?(it.year||''):(it.artist||''))}</i>${src?`<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`:''}</span></span>`;
+}
+function stars(v,ed){
+  const n=Number(v)||0;
+  return `<span class="stars${ed?' ed':''}"${ed?` role="slider" tabindex="0" aria-label="Calificación" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${n}" aria-valuetext="${n} de 5 estrellas"`:''}><span aria-hidden="true">★★★★★</span><span class="fg" style="width:${n/5*100}%" aria-hidden="true">★★★★★</span></span>`;
+}
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'){const cv=t.closest('.cv');if(cv)cv.classList.remove('pic');t.remove()}},true);
+
+/* ================= vistas ================= */
+let q='',openId=null,banner='',confirmDel=false,addState=null;
+function render(){
+  saveUI();
+  document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.tab===ui.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  $('#ttl').textContent={movies:'Películas',discs:'Discos',shuffle:'Shuffle',stats:'Estadísticas'}[ui.tab];
+  if(!cfg.tmdb&&!items.length&&ui.tab!=='stats'){renderSetup();}
+  else if(ui.tab==='movies'||ui.tab==='discs')renderShelf();
+  else if(ui.tab==='shuffle')renderShuffle();
+  else renderStats();
+  if(openId&&!addState){const it=items.find(x=>x.id===openId);const busy=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#pn input,#pn textarea,#pn select');if(it&&!busy)paintDetail(it)}
+}
+function renderSetup(){
+  $('#view').innerHTML=`<section class="setup"><h2>Bienvenido a tu estante</h2>
+  <p>Para traer pósters, sinopsis y calificaciones, la app necesita una llave gratuita de TMDB. Solo se guarda en este teléfono.</p>
+  <ol><li>Crea una cuenta en <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org</a>.</li>
+  <li>Entra a <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Ajustes → API</a> y pide una llave de uso personal.</li>
+  <li>Copia la "API Key" o el "API Read Access Token" y pégala en Ajustes.</li></ol>
+  <button class="btn acc wide" data-act="settings">Abrir Ajustes</button>
+  <p class="small" style="margin-top:12px">Los discos funcionan sin llave, gracias a MusicBrainz.</p></section>`;
+}
+function renderShelf(){
+  const kind=kindOf(ui.tab),sub=ui.sub[ui.tab];
+  const n=s=>items.filter(i=>i.kind===kind&&i.list===s).length;
+  $('#view').innerHTML=`
+  <div class="seg" role="group" aria-label="Lista">
+    <button data-sub="want" aria-pressed="${sub==='want'}">${LBL[kind].want}<span>${n('want')}</span></button>
+    <button data-sub="have" aria-pressed="${sub==='have'}">${LBL[kind].have}<span>${n('have')}</span></button>
+  </div>
+  <div class="tools"><input class="in" id="q" type="search" placeholder="Buscar en tu lista" value="${esc(q)}" aria-label="Buscar en tu lista"><button class="btn acc" data-act="add">+ Agregar</button></div>
+  ${kind==='movie'&&sub==='want'&&n('want')?'<button class="btn wide tonight" data-act="tonight">¿Qué veo hoy?</button>':''}
+  <div id="grid"></div>`;
+  renderGrid();
+}
+function renderGrid(){
+  const kind=kindOf(ui.tab),sub=ui.sub[ui.tab],g=$('#grid');if(!g)return;
+  const ql=q.trim().toLowerCase();
+  const k=sub==='have'?(kind==='movie'?'watched':'bought'):'';
+  const list=items.filter(i=>i.kind===kind&&i.list===sub&&(!ql||[i.title,i.original,i.artist,i.director,(i.genres||[]).join(' ')].join(' ').toLowerCase().includes(ql)))
+    .sort((a,b)=>(k?String(b[k]||'').localeCompare(String(a[k]||'')):0)||(b.created||0)-(a.created||0));
+  if(!list.length){g.className='';g.innerHTML=`<div class="empty">${ql?'Nada coincide con tu búsqueda.':kind==='movie'?(sub==='want'?'Tu lista de pendientes está vacía. Agrega una película o pide ideas en Shuffle.':'Aún no has marcado películas como vistas.'):(sub==='want'?'Tu wishlist está vacía. ¿Qué disco andás buscando?':'Tu colección está vacía. Agrega el primer disco del estante.')}</div>`;return}
+  g.className='grid '+(kind==='movie'?'mv':'dk');
+  g.innerHTML=list.map(it=>{
+    const s2=kind==='movie'?[it.director,it.year].filter(Boolean).join(' · '):[it.artist,it.format&&it.list==='have'?it.format:it.year].filter(Boolean).join(' · ');
+    return `<button class="cell" data-open="${esc(it.id)}">${cover(it)}<span class="cap"><strong>${esc(it.title)}</strong><em>${esc(s2||' ')}</em>${it.rating?stars(it.rating):''}</span></button>`}).join('');
+}
+
+/* ================= hojas ================= */
+function openSheet(html){$('#pn').innerHTML=html;$('#sheet').classList.add('on');document.body.style.overflow='hidden';setTimeout(()=>{const x=$('#pn .x');if(x)x.focus()},50)}
+function closeSheet(){$('#sheet').classList.remove('on');document.body.style.overflow='';openId=null;banner='';confirmDel=false;addState=null}
+const field=(l,inner)=>`<div class="f"><label>${l}</label>${inner}</div>`;
+const inp=(f,v,type='text',ph='')=>`<input class="in" data-f="${f}" type="${type}" value="${esc(v??'')}" placeholder="${esc(ph)}"${type==='number'?' inputmode="decimal" step="any" min="0"':''}>`;
+const sel=(f,v,opts)=>`<select class="in" data-f="${f}">${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+const head=(t)=>`<div class="grab"><h2 id="shT">${esc(t)}</h2><button class="x" data-act="close" aria-label="Cerrar">✕</button></div>`;
+
+function openDetail(id,ban){openId=id;banner=ban||'';confirmDel=false;addState=null;const it=items.find(x=>x.id===id);if(it){openSheet('');paintDetail(it)}}
+function paintDetail(it){
+  const m=it.kind==='movie',other=it.list==='want'?'have':'want';
+  const meta=m?[it.year,it.runtime?it.runtime+' min':'',it.director].filter(Boolean).join(' · '):[it.artist,it.year,it.label].filter(Boolean).join(' · ');
+  const wq=encodeURIComponent([it.title,m?it.year:it.artist].filter(Boolean).join(' '));
+  let personal='';
+  if(m&&it.list==='have')personal=field('Fecha en que la vi',inp('watched',it.watched,'date'))+field('Mi calificación',stars(it.rating,true))+field('Notas',`<textarea class="in" data-f="notes">${esc(it.notes||'')}</textarea>`);
+  else if(m)personal=field('Notas',`<textarea class="in" data-f="notes" placeholder="Quién me la recomendó, dónde verla…">${esc(it.notes||'')}</textarea>`);
+  else if(it.list==='have')personal=`<div class="two">${field('Formato',sel('format',it.format||'Vinilo',FORMATS))}${field('Fecha de compra',inp('bought',it.bought,'date'))}</div>`
+    +field('Edición',inp('edition',it.edition,'text','Ej. reedición 2016, 180 g'))
+    +`<div class="two">${field('Precio pagado',`<div class="price">${sel('cur',it.cur||ui.cur,CUR)}${inp('price',it.price,'number','0')}</div>`)}${field('Dónde lo compré',inp('store',it.store,'text','Tienda o vendedor'))}</div>`
+    +field('Mi calificación',stars(it.rating,true))+field('Notas',`<textarea class="in" data-f="notes">${esc(it.notes||'')}</textarea>`);
+  else personal=`<div class="two">${field('Formato que busco',sel('format',it.format||'Vinilo',FORMATS))}${field('Edición que busco',inp('edition',it.edition,'text','Cualquiera'))}</div>`+field('Notas',`<textarea class="in" data-f="notes" placeholder="Precio que vi, tienda…">${esc(it.notes||'')}</textarea>`);
+  const scores=m?[it.rt!=null&&it.rt!==''?`<span><span class="tm">${esc(it.rt)}%</span> <span class="small">Tomatometer</span></span>`:'',it.imdbRating?`<span><strong>${esc(it.imdbRating)}</strong> <span class="small">IMDb</span></span>`:'',it.meta?`<span><strong>${esc(it.meta)}</strong> <span class="small">Metacritic</span></span>`:''].join(''):'';
+  $('#pn').innerHTML=`${head(LBL[it.kind][it.list])}
+  ${banner?`<div class="banner">${esc(banner)}</div>`:''}
+  <div class="dhead ${m?'':'disc'}">${cover(it)}
+    <div><h3>${esc(it.title)}</h3>${it.original?`<div class="small">${esc(it.original)}</div>`:''}<div class="meta">${esc(meta)}</div>
+    <div class="tags">${(it.genres||[]).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}${it.rated?`<span class="tag">Clasificación ${esc(it.rated)}</span>`:''}</div>
+    ${scores?`<div class="scores">${scores}</div>`:''}</div>
+  </div>
+  <div class="blk">${personal}</div>
+  <div class="blk">
+    ${m&&it.synopsis?`<h4>Sinopsis</h4><p>${esc(it.synopsis)}</p>`:''}
+    ${m&&it.cast&&it.cast.length?`<p class="cast"><span class="small">Reparto:</span> ${esc(it.cast.join(', '))}</p>`:''}
+    ${it.wiki?`<details${m?'':' open'}><summary>${m?'Wikipedia':'Historia del disco'}</summary><p>${esc(it.wiki).replace(/\n+/g,'</p><p>')}</p></details>`:''}
+    ${!it.fetched?`<p class="small">Este título no tiene datos todavía.</p>`:''}
+    <button class="btn wide" data-act="refresh" style="margin-top:6px">${it.fetched?'Actualizar datos':'Buscar datos'}</button>
+  </div>
+  <div class="blk"><h4>Ver más</h4><div class="links">
+    <a href="${esc(safeUrl(it.wikiUrl)||'https://es.wikipedia.org/w/index.php?search='+wq)}" target="_blank" rel="noopener">Wikipedia</a>
+    ${m?`<a href="https://www.rottentomatoes.com/search?search=${encodeURIComponent(it.original||it.title||'')}" target="_blank" rel="noopener">Rotten Tomatoes</a>${it.tmdbId?`<a href="https://www.themoviedb.org/movie/${esc(it.tmdbId)}" target="_blank" rel="noopener">TMDB</a>`:''}`
+       :`<a href="https://www.discogs.com/search/?q=${wq}&type=release" target="_blank" rel="noopener">Discogs</a>${it.mbid?`<a href="https://musicbrainz.org/release-group/${esc(it.mbid)}" target="_blank" rel="noopener">MusicBrainz</a>`:''}`}
+  </div></div>
+  <div class="acts">
+    <button class="btn acc" data-act="move">Mover a ${LBL[it.kind][other]}</button>
+    <button class="btn danger" data-act="del">${confirmDel?'Toca otra vez para borrar':'Eliminar'}</button>
+  </div>
+  ${m&&it.tmdbId?'<p class="small" style="margin-top:14px">Datos de películas de TMDB. Esta app usa la API de TMDB, pero TMDB no la respalda ni la certifica.</p>':''}`;
+}
+function updateItem(p){const it=items.find(x=>x.id===openId);if(it)put({...it,...p})}
+
+/* agregar */
+let searchTimer=null,searchSeq=0;
+function openAdd(){
+  addState={kind:kindOf(ui.tab),list:ui.sub[ui.tab],results:[],pick:null,busy:false,saving:false};openId=null;
+  openSheet('');paintAdd();setTimeout(()=>{const i=$('#aQ');if(i)i.focus()},80);
+}
+function paintAdd(){
+  const s=addState,m=s.kind==='movie',qv=$('#aQ')?$('#aQ').value:'';
+  $('#pn').innerHTML=`${head(m?'Agregar película':'Agregar disco')}
+  <form id="addF">
+  ${field(m?'Busca la película':'Busca el disco',`<input class="in" id="aQ" type="search" autocomplete="off" value="${esc(qv)}" placeholder="${m?'Ej. Amores perros':'Ej. Fleetwood Mac - Rumours'}">`)}
+  ${!m?'<p class="small" style="margin:-6px 0 8px">Tip: escribe "Artista - Disco" para resultados más precisos.</p>':''}
+  <div class="res" id="res">${resultsHTML()}</div>
+  ${field('Guardar en',`<div class="seg" style="margin:0"><button type="button" data-al="want" aria-pressed="${s.list==='want'}">${LBL[s.kind].want}</button><button type="button" data-al="have" aria-pressed="${s.list==='have'}">${LBL[s.kind].have}</button></div>`)}
+  <button class="btn acc wide" type="submit" ${s.saving?'disabled':''}>${s.saving?'<span class="spin"></span> Trayendo datos…':'Guardar'}</button>
+  <p class="small">Si no aparece, puedes guardarlo solo con el texto que escribiste.</p>
+  </form>`;
+}
+function resultsHTML(){
+  const s=addState;
+  if(s.busy)return '<p class="small"><span class="spin"></span> Buscando…</p>';
+  return s.results.map((r,i)=>`<button type="button" class="ri ${s.kind==='movie'?'':'sq'}" data-pick="${i}" aria-pressed="${s.pick===i}"><span class="th">${safeUrl(r.poster)?`<img src="${esc(r.poster)}" alt="" loading="lazy">`:''}</span><span><strong>${esc(r.title)}</strong><span>${esc(s.kind==='movie'?[r.year,r.original!==r.title?r.original:''].filter(Boolean).join(' · '):[r.artist,r.year,r.type==='EP'?'EP':''].filter(Boolean).join(' · '))}</span></span></button>`).join('');
+}
+function runSearch(){
+  const s=addState,v=($('#aQ')?.value||'').trim();
+  clearTimeout(searchTimer);
+  if(v.length<2){s.results=[];s.pick=null;s.busy=false;$('#res').innerHTML='';return}
+  searchTimer=setTimeout(async()=>{
+    const seq=++searchSeq;s.busy=true;$('#res').innerHTML=resultsHTML();
+    try{const r=s.kind==='movie'?await searchMovies(v):await searchDiscs(v);if(seq!==searchSeq||addState!==s)return;s.results=r;s.pick=r.length?0:null}
+    catch(e){if(seq!==searchSeq||addState!==s)return;s.results=[];apiErr(e)}
+    s.busy=false;const box=$('#res');if(box)box.innerHTML=resultsHTML()||'<p class="small">Sin resultados.</p>';
+  },450);
+}
+async function saveAdd(){
+  const s=addState;if(s.saving)return;
+  const v=($('#aQ')?.value||'').trim();
+  const r=s.pick!=null?s.results[s.pick]:null;
+  if(!r&&!v){toast('Escribe un título');return}
+  s.saving=true;paintAdd();
+  let base;
+  try{base=r?(s.kind==='movie'?await movieDetails(r.tmdbId):await discDetails(r)):null}catch(e){apiErr(e)}
+  if(addState!==s)return;
+  if(!base){if(r)base={kind:s.kind,title:r.title,year:r.year,artist:r.artist||'',poster:r.poster,tmdbId:r.tmdbId,mbid:r.mbid};else{const p=v.split(/\s[-–]\s/);base=s.kind==='disc'&&p.length>1?{kind:'disc',artist:p[0],title:p[1]}:{kind:s.kind,title:v}}}
+  const it={id:uid(),created:Date.now(),list:s.list,...base};
+  if(s.list==='have'){if(s.kind==='movie')it.watched=today();else{it.bought=today();it.format='Vinilo';it.cur=ui.cur}}
+  else if(s.kind==='disc')it.format='Vinilo';
+  ui.sub[ui.tab]=s.list;put(it);closeSheet();toast('Agregado a '+LBL[s.kind][s.list]);
+}
+async function refresh(btn){
+  const it=items.find(x=>x.id===openId);if(!it)return;
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Buscando…';
+  try{
+    let d;
+    if(it.kind==='movie'){let id=it.tmdbId;if(!id){const r=await searchMovies(it.title,it.year);const hit=r.find(x=>!it.year||x.year===it.year)||r[0];id=hit&&hit.tmdbId}if(!id)throw new Error('nf');d=await movieDetails(id)}
+    else{let r=it.mbid?{mbid:it.mbid,title:it.title,artist:it.artist,year:it.year}:null;if(!r){const res=await searchDiscs((it.artist?it.artist+' - ':'')+it.title);r=res[0]}if(!r)throw new Error('nf');d=await discDetails(r)}
+    const cur=items.find(x=>x.id===it.id);if(cur)put({...cur,...d,id:cur.id,list:cur.list,kind:cur.kind});toast('Datos actualizados');
+  }catch(e){if(e.message==='nf')toast('No encontré ese título');else apiErr(e);btn.disabled=false;btn.textContent='Buscar datos'}
+}
+
+/* ajustes */
+function openSettings(){
+  openId=null;addState=null;
+  openSheet(`${head('Ajustes')}
+  <form id="cfgF">
+  ${field('Llave de TMDB (películas, pósters, recomendaciones)',`<input class="in" id="kT" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(cfg.tmdb)}" placeholder="API Key o Read Access Token">`)}
+  <p class="small" style="margin:-4px 0 14px">Gratis en <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a>.</p>
+  ${field('Llave de OMDb (Rotten Tomatoes, IMDb, Metacritic)',`<input class="in" id="kO" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(cfg.omdb)}" placeholder="Opcional">`)}
+  <p class="small" style="margin:-4px 0 14px">Gratis en <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">omdbapi.com/apikey.aspx</a>, te llega por correo.</p>
+  <button class="btn acc wide" type="submit">Guardar llaves</button>
+  </form>
+  <div class="blk" style="margin-top:16px"><h4>Respaldo</h4>
+  <p class="small">Tus listas viven en este teléfono. Haz un respaldo de vez en cuando y guárdalo en Archivos o iCloud.</p>
+  <div class="acts"><button class="btn" data-act="export">Exportar respaldo</button><button class="btn" data-act="import">Importar respaldo</button></div></div>
+  <p class="small">Fuentes: TMDB, OMDb, Wikipedia, MusicBrainz, Cover Art Archive y Deezer. Esta app usa la API de TMDB, pero TMDB no la respalda ni la certifica.</p>`);
+}
+async function exportData(){
+  const blob=new Blob([JSON.stringify({app:'estante',version:1,exported:new Date().toISOString(),items},null,1)],{type:'application/json'});
+  const name=`estante-respaldo-${today()}.json`;
+  try{const file=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Respaldo de Estante'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+$('#importFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());const arr=Array.isArray(d)?d:d.items;if(!Array.isArray(arr))throw 0;
+    let n=0;arr.forEach(it=>{if(it&&it.id&&it.title&&(it.kind==='movie'||it.kind==='disc')&&(it.list==='want'||it.list==='have')){const i=items.findIndex(x=>x.id===it.id);if(i<0){items.push(it);n++}else if((it.updated||0)>(items[i].updated||0)){items[i]=it;n++}}});
+    persist();render();toast(`Importados ${n} títulos`)}catch(err){toast('Ese archivo no es un respaldo válido')}
+});
+
+/* ================= shuffle ================= */
+const recs={movie:{cur:null,busy:false,seen:new Set()},disc:{cur:null,busy:false,seen:new Set()}};
+function renderShuffle(){
+  $('#view').innerHTML=['movie','disc'].map(k=>{
+    const r=recs[k],c=r.cur,m=k==='movie';
+    const need=m&&!cfg.tmdb;
+    let body;
+    if(need)body=`<p class="small" style="margin:8px 0 14px">Agrega tu llave de TMDB en Ajustes para activar las recomendaciones.</p><button class="btn wide" data-act="settings">Abrir Ajustes</button>`;
+    else if(c)body=`<div class="rbody ${m?'':'disc'}">${cover({kind:k,title:m?c.title:c.album,artist:c.artist,year:c.year,poster:c.poster})}
+      <div><h3>${esc(m?c.title:c.artist)}</h3><div class="meta">${esc(m?[c.year].filter(Boolean).join(' · '):'Para empezar: '+(c.album||'su discografía'))}</div>
+      ${c.synopsis?`<p style="margin:8px 0 0;font-size:15px">${esc(c.synopsis.length>260?c.synopsis.slice(0,257)+'…':c.synopsis)}</p>`:''}<p class="why">${esc(c.why)}</p></div></div>
+      <div class="acts"><button class="btn acc" data-act="recadd" data-k="${k}">Agregar a ${m?'Por ver':'Wishlist'}</button><button class="btn" data-act="shuf" data-k="${k}" ${r.busy?'disabled':''}>${r.busy?'<span class="spin"></span>':'Otra'}</button></div>`;
+    else body=`<p class="small" style="margin:8px 0 14px">${m?'Una película parecida a las que has visto y mejor calificado.':'Un artista parecido a los de tu colección y wishlist.'}</p><button class="btn acc wide" data-act="shuf" data-k="${k}" ${r.busy?'disabled':''}>${r.busy?'<span class="spin"></span> Buscando…':'Shuffle'}</button>`;
+    return `<section class="rec"><h2>${m?'Película':'Artista'}</h2>${body}</section>`}).join('');
+}
+const pickW=arr=>{const tot=arr.reduce((s,x)=>s+x.w,0);let r=Math.random()*tot;for(const x of arr){r-=x.w;if(r<=0)return x}return arr[arr.length-1]};
+async function shuffle(k){
+  const r=recs[k];if(r.busy)return;r.busy=true;renderShuffle();
+  try{
+    if(k==='movie'){
+      const mine=items.filter(i=>i.kind==='movie');
+      const known=new Set(mine.map(i=>i.tmdbId).filter(Boolean));
+      const seeds=mine.filter(i=>i.tmdbId).map(i=>({i,w:i.rating?i.rating**2:(i.list==='have'?6:3)}));
+      let pool=[],because='';
+      for(let t=0;t<3&&!pool.length;t++){
+        if(seeds.length){const s=pickW(seeds).i;because=s.title;const d=await tmdb(`/movie/${s.tmdbId}/recommendations`,{page:1+Math.floor(Math.random()*2)});pool=(d.results||[]).filter(x=>!known.has(x.id)&&!r.seen.has(x.id)&&x.poster_path)}
+        else{const d=await tmdb('/movie/top_rated',{page:1+Math.floor(Math.random()*20)});pool=(d.results||[]).filter(x=>!known.has(x.id)&&!r.seen.has(x.id));because=''}
+      }
+      if(!pool.length)throw new Error('empty');
+      const x=pool[Math.floor(Math.random()*pool.length)];r.seen.add(x.id);
+      r.cur={tmdbId:x.id,title:x.title,year:yr(x.release_date),synopsis:x.overview,poster:IMG(x.poster_path),why:because?`Porque está en tu estante: ${because}`:'De las mejor valoradas en TMDB'};
+    }else{
+      const mine=items.filter(i=>i.kind==='disc'&&i.artist);
+      const knownA=new Set(mine.map(i=>i.artist.toLowerCase()));
+      const byA={};mine.forEach(i=>{const a=i.artist;byA[a]=(byA[a]||0)+(i.rating?i.rating**2:(i.list==='have'?6:3))});
+      const seeds=Object.entries(byA).map(([a,w])=>({a,w}));
+      if(!seeds.length){toast('Agrega algunos discos primero');r.busy=false;renderShuffle();return}
+      let pool=[],because='';
+      for(let t=0;t<3&&!pool.length;t++){
+        const sd=pickW(seeds).a;because=sd;
+        const f=await deezer('search/artist?limit=1&q='+encodeURIComponent(sd));const id=f.data&&f.data[0]&&f.data[0].id;if(!id)continue;
+        const rel=await deezer(`artist/${id}/related?limit=40`);
+        pool=(rel.data||[]).filter(x=>x.name&&!knownA.has(x.name.toLowerCase())&&!r.seen.has(x.name));
+      }
+      if(!pool.length)throw new Error('empty');
+      const x=pool[Math.floor(Math.random()*Math.min(pool.length,25))];r.seen.add(x.name);
+      let album='',poster='',year='',mbid='';
+      try{
+        const top=await deezer(`artist/${x.id}/top?limit=15`);const cnt={};
+        (top.data||[]).forEach(tr=>{const al=tr.album;if(al&&al.title){const k=al.title;cnt[k]=cnt[k]||{n:0,al};cnt[k].n++}});
+        const best=Object.values(cnt).sort((a,b)=>b.n-a.n)[0];
+        if(best){album=best.al.title;poster=safeUrl(best.al.cover_big||best.al.cover_medium)}
+      }catch(e){}
+      if(album){try{const res=await searchDiscs(`${x.name} - ${album}`);const hit=res[0];if(hit){mbid=hit.mbid;year=hit.year;album=hit.title}}catch(e){}}
+      r.cur={artist:x.name,album,poster,year,mbid,why:`Suena parecido a ${because}`};
+    }
+  }catch(e){if(e.message==='empty')toast('No encontré más ideas, intenta de nuevo');else apiErr(e)}
+  r.busy=false;renderShuffle();
+}
+async function recAdd(k){
+  const c=recs[k].cur;if(!c)return;recs[k].cur=null;renderShuffle();
+  let it;
+  try{
+    if(k==='movie')it={...(await movieDetails(c.tmdbId))};
+    else it=c.mbid?await discDetails({mbid:c.mbid,title:c.album,artist:c.artist,year:c.year}):{kind:'disc',title:c.album||c.artist,artist:c.artist,poster:c.poster};
+  }catch(e){it=k==='movie'?{kind:'movie',tmdbId:c.tmdbId,title:c.title,year:c.year,synopsis:c.synopsis,poster:c.poster}:{kind:'disc',title:c.album||c.artist,artist:c.artist,poster:c.poster}}
+  put({id:uid(),created:Date.now(),list:'want',...it,format:k==='disc'?'Vinilo':undefined,notes:'Recomendación: '+c.why});
+  toast('Agregado a '+(k==='movie'?'Por ver':'Wishlist'));
+}
+
+/* ================= estadísticas ================= */
+function bars(rows,cls=''){const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(([l,v])=>`<div class="bar"><span>${esc(l)}</span><i class="${cls}" style="width:${Math.max(4,v/mx*100)}%"></i><em>${v}</em></div>`).join('')}
+function renderStats(){
+  const mv=items.filter(i=>i.kind==='movie'),dk=items.filter(i=>i.kind==='disc');
+  const seen=mv.filter(i=>i.list==='have'),col=dk.filter(i=>i.list==='have');
+  const byY={};seen.forEach(i=>{const y=(i.watched||'').slice(0,4)||'Sin fecha';byY[y]=(byY[y]||0)+1});
+  const byF={};col.forEach(i=>{const f=i.format||'Otro';byF[f]=(byF[f]||0)+1});
+  const spend={};col.forEach(i=>{const p=parseFloat(i.price);if(p>0){const c=i.cur||'₡';spend[c]=(spend[c]||0)+p}});
+  const rated=[...seen,...col].filter(i=>i.rating);
+  const avg=rated.length?rated.reduce((s,i)=>s+Number(i.rating),0)/rated.length:0;
+  const gen={};[...seen,...col].forEach(i=>(i.genres||[]).forEach(g=>gen[g]=(gen[g]||0)+1));
+  const mins=seen.reduce((s,i)=>s+(Number(i.runtime)||0),0);
+  $('#view').innerHTML=`
+  <div class="big">
+    <div><b>${seen.length}</b><span>películas vistas</span></div>
+    <div><b>${col.length}</b><span>discos en la colección</span></div>
+    <div><b>${mv.length-seen.length}</b><span>películas por ver</span></div>
+    <div><b>${dk.length-col.length}</b><span>discos en la wishlist</span></div>
+  </div>
+  ${mins?`<p class="small" style="margin-top:-10px">Llevas <strong style="color:var(--ink)">${nf.format(Math.round(mins/60))} horas</strong> de cine registradas.</p>`:''}
+  <section class="sec"><h2>Gasto en discos</h2>${Object.keys(spend).length?Object.entries(spend).map(([c,v])=>`<div class="big" style="grid-template-columns:1fr;margin-bottom:10px"><div><b>${esc(c)}${nf.format(v)}</b><span>total pagado en ${c==='₡'?'colones':c==='$'?'dólares':'euros'}</span></div></div>`).join(''):'<p class="small">Agrega precios a tus discos para ver el total.</p>'}</section>
+  <section class="sec"><h2>Películas vistas por año</h2>${seen.length?bars(Object.entries(byY).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,8),'r'):'<p class="small">Todavía no hay películas vistas.</p>'}</section>
+  <section class="sec"><h2>Discos por formato</h2>${col.length?bars(Object.entries(byF).sort((a,b)=>b[1]-a[1])):'<p class="small">Tu colección está vacía.</p>'}</section>
+  <section class="sec"><h2>Tus géneros más frecuentes</h2>${Object.keys(gen).length?bars(Object.entries(gen).sort((a,b)=>b[1]-a[1]).slice(0,6)):'<p class="small">Aparecen cuando tus títulos tienen datos.</p>'}</section>
+  ${rated.length?`<p class="small">Calificación promedio: <strong style="color:var(--ink)">${avg.toFixed(1)} de 5</strong> en ${rated.length} títulos.</p>`:''}`;
+}
+
+/* ================= eventos ================= */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-act],.stars.ed');if(!t)return;
+  if(t.matches('.stars.ed')){const r=t.getBoundingClientRect();let v=Math.ceil(((e.clientX-r.left)/r.width)*10)/2;v=Math.min(5,Math.max(.5,v));const it=items.find(x=>x.id===openId);if(it&&Number(it.rating)===v)v=0;updateItem({rating:v});return}
+  if(t.dataset.tab){ui.tab=t.dataset.tab;q='';render();window.scrollTo(0,0);return}
+  if(t.dataset.sub){ui.sub[ui.tab]=t.dataset.sub;render();return}
+  if(t.dataset.open){openDetail(t.dataset.open);return}
+  if(t.dataset.al){addState.list=t.dataset.al;document.querySelectorAll('[data-al]').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
+  if(t.dataset.pick){addState.pick=+t.dataset.pick;document.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
+  const a=t.dataset.act;
+  if(a==='close')closeSheet();
+  else if(a==='settings')openSettings();
+  else if(a==='add')openAdd();
+  else if(a==='tonight'){const l=items.filter(i=>i.kind==='movie'&&i.list==='want');if(l.length)openDetail(l[Math.floor(Math.random()*l.length)].id,'Hoy toca ver esta')}
+  else if(a==='move'){const it=items.find(x=>x.id===openId);if(!it)return;const to=it.list==='want'?'have':'want';const p={list:to};if(to==='have'){if(it.kind==='movie'&&!it.watched)p.watched=today();if(it.kind==='disc'&&!it.bought){p.bought=today();p.cur=it.cur||ui.cur}}banner='';updateItem(p);toast('Movido a '+LBL[it.kind][to])}
+  else if(a==='del'){if(!confirmDel){confirmDel=true;t.textContent='Toca otra vez para borrar';return}const id=openId;closeSheet();del(id);toast('Eliminado')}
+  else if(a==='refresh')refresh(t);
+  else if(a==='shuf')shuffle(t.dataset.k);
+  else if(a==='recadd')recAdd(t.dataset.k);
+  else if(a==='export')exportData();
+  else if(a==='import')$('#importFile').click();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#sheet').classList.contains('on'))closeSheet();
+  const s=e.target.closest&&e.target.closest('.stars.ed');
+  if(s&&['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();const it=items.find(x=>x.id===openId);const up=e.key==='ArrowRight'||e.key==='ArrowUp';updateItem({rating:Math.min(5,Math.max(0,(Number(it&&it.rating)||0)+(up?.5:-.5)))});setTimeout(()=>{const n=$('#pn .stars.ed');if(n)n.focus()},0)}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;renderGrid()}else if(e.target.id==='aQ')runSearch()});
+document.addEventListener('change',e=>{
+  const f=e.target.dataset&&e.target.dataset.f;if(!f||!openId)return;
+  let v=e.target.value;if(f==='price')v=v===''?'':Math.max(0,parseFloat(v)||0);
+  if(f==='cur'){ui.cur=v;saveUI()}
+  updateItem({[f]:v});
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='addF')saveAdd();
+  else if(e.target.id==='cfgF'){cfg.tmdb=$('#kT').value.trim();cfg.omdb=$('#kO').value.trim();saveCfg();closeSheet();render();toast('Llaves guardadas')}
+});
+window.addEventListener('storage',e=>{if(e.key===LS.items){items=load(LS.items,[]);render()}});
+
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
